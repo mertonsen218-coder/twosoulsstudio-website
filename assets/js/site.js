@@ -85,18 +85,23 @@
     new Image().src = GC + "/count?" + q;
   }
 
-  // Sichtbare Anzeige „Besuche bisher“ im Fußbereich
+  // Sichtbare Anzeige „Besuche bisher“ im Fußbereich (steht sofort da, Zahl kommt von GoatCounter)
   var foot = document.querySelector(".site-foot .wrap");
-  if (foot && window.fetch) {
-    fetch(GC + "/counter/TOTAL.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      if (!d || !d.count) return;
-      var n = parseInt(String(d.count).replace(/\D/g, ""), 10);
-      if (!(n > 0)) return;
-      var de = document.documentElement.lang !== "en";
-      var el = document.createElement("p");
-      el.className = "visits";
-      el.textContent = (de ? "Besuche bisher: " : "Visits so far: ") + n.toLocaleString(de ? "de-DE" : "en-US");
-      foot.appendChild(el);
-    }).catch(function () {});
+  if (foot) {
+    var de = document.documentElement.lang !== "en";
+    var el = document.createElement("p");
+    el.className = "visits";
+    var label = de ? "Besuche bisher: " : "Visits so far: ";
+    el.textContent = label + "…";
+    foot.appendChild(el);
+    if (window.fetch) {
+      fetch(GC + "/counter/TOTAL.json", { cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      }).then(function (d) {
+        var n = parseInt(String(d && d.count || "0").replace(/\D/g, ""), 10) || 0;
+        el.textContent = label + n.toLocaleString(de ? "de-DE" : "en-US");
+      }).catch(function () { el.remove(); });
+    }
   }
 })();
