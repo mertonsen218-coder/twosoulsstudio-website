@@ -229,6 +229,40 @@ h3 { font: 700 1.35rem/1.25 var(--head); letter-spacing: .03em; margin: 0 0 .5re
 .notfound { min-height: 100svh; display: grid; place-items: center; text-align: center; padding: 6rem 1.25rem; background: radial-gradient(ellipse at 50% 60%, rgba(107,63,214,.25), transparent 60%), var(--bg); }
 .notfound .big { font: 700 clamp(4rem, 16vw, 9rem)/1 var(--pixel); color: var(--soul); text-shadow: 6px 6px 0 #000; margin: 0; }
 
+
+/* ---------- Studio-Startseite ---------- */
+.studio-hero {
+  position: relative; min-height: max(600px, 92svh); display: grid; place-items: center; text-align: center; overflow: hidden; isolation: isolate;
+  background:
+    radial-gradient(ellipse 45% 55% at 30% 60%, rgba(107, 63, 214, .30), transparent 70%),
+    radial-gradient(ellipse 45% 55% at 70% 60%, rgba(31, 143, 176, .26), transparent 70%),
+    url("../img/stars.svg") 0 0 / 240px 240px,
+    linear-gradient(180deg, #07060a, var(--bg) 70%);
+}
+.studio-hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 30%; z-index: -1; background: linear-gradient(180deg, transparent, var(--bg)); }
+.hero-souls { width: min(240px, 50vw); margin: 0 auto 1.6rem; image-rendering: pixelated; filter: drop-shadow(0 0 30px rgba(158,115,255,.45)) drop-shadow(0 0 30px rgba(97,230,255,.25)); animation: flicker 2.4s steps(3) infinite; }
+.studio-title { font: 700 clamp(2.6rem, 8vw, 5.2rem)/1 var(--head); letter-spacing: .05em; text-transform: uppercase; margin: 0; color: #e6dfd3; text-shadow: 0 5px 0 #000, 0 0 40px rgba(158,115,255,.3); }
+.studio-title b { color: var(--soul); }
+
+.games { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 1.6rem; }
+.game { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+.game-art { display: block; margin: var(--px); aspect-ratio: 1024 / 500; overflow: hidden; background: #000; }
+.game-art img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s steps(3); }
+a.game-art:hover img { transform: scale(1.04); }
+.rt-art { display: grid; place-items: end center; background:
+    url("../img/stars.svg") 0 0 / 240px 240px,
+    linear-gradient(180deg, #1b2a4a, #3a2c4f 60%, #5a3a2a); }
+.rt-art img { width: auto; height: clamp(130px, 17vw, 200px); object-fit: contain; image-rendering: pixelated; }
+.game-body { padding: 1.3rem 1.6rem 1.6rem; display: flex; flex-direction: column; flex: 1; }
+.game-title { display: flex; align-items: center; gap: .8rem; }
+.game-title img { width: 56px; height: 56px; image-rendering: auto; box-shadow: 0 0 0 2px var(--border); }
+.game-title h3 { font-size: 1.8rem; margin: 0; }
+.tags { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: .8rem 0 .6rem; }
+.tags li { font: 400 .85rem/1 var(--pixel); color: var(--dim); padding: .35rem .55rem; box-shadow: inset 0 0 0 2px var(--border); }
+.game-body > p { color: var(--dim); margin: .3rem 0 1.2rem; flex: 1; }
+.cta--left { justify-content: flex-start; }
+.btn.is-disabled { opacity: .6; cursor: default; filter: none; }
+
 /* ---------- Handy ---------- */
 @media (max-width: 860px) {
   .menu-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; background: var(--panel-2); border: 0; box-shadow: inset 0 0 0 2px var(--border); color: var(--text); font: 700 1.3rem/1 var(--pixel); cursor: pointer; }

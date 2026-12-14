@@ -1,6 +1,7 @@
 # Two Souls Studio – Website
 
-Die Website von Two Souls Studio unter **https://twosoulsstudio.de**, mit ABYSS als Hauptspiel.
+Die Website von Two Souls Studio unter **https://twosoulsstudio.de**: Studio-Startseite mit den Spielen
+ABYSS und Rising Tower, dazu eine eigene Seite für ABYSS.
 Reines HTML, CSS und ein kleines Skript, ohne Baukasten und ohne Build-Schritt. GitHub Pages liefert
 den Branch `main` direkt aus.
 
@@ -8,8 +9,9 @@ den Branch `main` direkt aus.
 
 | Pfad | Inhalt |
 | --- | --- |
-| `index.html` | Startseite Deutsch |
+| `index.html` | Startseite Deutsch (Studio, Spiele, Über uns, Support) |
 | `en/index.html` | Startseite Englisch |
+| `abyss/`, `en/abyss/` | Seite zu ABYSS (Helden, Ebenen, Bilder, Fragen) |
 | `impressum/`, `en/imprint/` | Impressum |
 | `datenschutz/`, `en/privacy/` | Datenschutzerklärung (Website und App ABYSS) |
 | `404.html` | Fehlerseite |
