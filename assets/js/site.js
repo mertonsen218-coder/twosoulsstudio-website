@@ -117,7 +117,12 @@
     el.textContent = label + "…";
     foot.appendChild(el);
     if (window.fetch) {
-      fetch(GC + "/counter/TOTAL.json", { cache: "no-store" }).then(function (r) {
+      // GoatCounter hält die Zahl je Abfrage 4 Stunden im Zwischenspeicher. Ein Startdatum lange vor
+      // dem Start der Seite ergibt dieselbe Gesamtzahl; es wechselt stündlich, damit die Zahl höchstens
+      // eine Stunde alt ist (eine neue Abfrage pro Stunde, nicht pro Besuch).
+      var hour = Math.floor(Date.now() / 3600000);
+      var start = new Date(Date.UTC(2000, 0, 1) + (hour % 8000) * 86400000).toISOString().slice(0, 10);
+      fetch(GC + "/counter/TOTAL.json?start=" + start, { cache: "no-store" }).then(function (r) {
         if (!r.ok) throw new Error(r.status);
         return r.json();
       }).then(function (d) {
