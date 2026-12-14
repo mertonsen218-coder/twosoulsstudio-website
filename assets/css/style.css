@@ -104,7 +104,7 @@ a:hover { color: #ffe08f; }
 .brand { display: flex; align-items: center; gap: .65rem; color: var(--text); text-decoration: none; margin-right: auto; }
 .brand img { width: 40px; height: auto; image-rendering: pixelated; }
 .brand span { font: 700 1.25rem/1 var(--head); letter-spacing: .06em; text-transform: uppercase; }
-.brand span b { color: var(--soul); font-weight: 700; }
+.brand span b { color: #9e73ff; font-weight: 700; }
 .nav { display: flex; gap: .3rem; align-items: center; }
 .nav a { font: 400 1rem/1 var(--pixel); color: var(--dim); text-decoration: none; padding: .55rem .7rem; }
 .nav a:hover, .nav a[aria-current="page"] { color: var(--gold); }
@@ -249,10 +249,8 @@ h3 { font: 700 1.35rem/1.25 var(--head); letter-spacing: .03em; margin: 0 0 .5re
 .game-art { display: block; margin: var(--px); aspect-ratio: 1024 / 500; overflow: hidden; background: #000; }
 .game-art img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s steps(3); }
 a.game-art:hover img { transform: scale(1.04); }
-.rt-art { display: grid; place-items: end center; background:
-    url("../img/stars.svg") 0 0 / 240px 240px,
-    linear-gradient(180deg, #1b2a4a, #3a2c4f 60%, #5a3a2a); }
-.rt-art img { width: auto; height: clamp(130px, 17vw, 200px); object-fit: contain; image-rendering: pixelated; }
+.rt-art { background: #2a0c10; }
+.rt-art img { object-position: center 22%; }
 .game-body { padding: 1.3rem 1.6rem 1.6rem; display: flex; flex-direction: column; flex: 1; }
 .game-title { display: flex; align-items: center; gap: .8rem; }
 .game-title img { width: 56px; height: 56px; image-rendering: auto; box-shadow: 0 0 0 2px var(--border); }
@@ -262,6 +260,21 @@ a.game-art:hover img { transform: scale(1.04); }
 .game-body > p { color: var(--dim); margin: .3rem 0 1.2rem; flex: 1; }
 .cta--left { justify-content: flex-start; }
 .btn.is-disabled { opacity: .6; cursor: default; filter: none; }
+
+
+/* ---------- Rising Tower ---------- */
+.theme-rt { --soul: #ff5a4a; --border: #5a3a36; --panel: #1a1012; --panel-2: #231518; --bg-2: #120a0c; }
+.rt-hero { background: #1a070b; }
+.rt-hero .rt-layer { background-repeat: no-repeat; background-position: center; background-size: auto 112%; image-rendering: pixelated; z-index: -3; }
+.rt-hero::before { content: ""; position: absolute; inset: 0; z-index: -2; background:
+  linear-gradient(90deg, #1a070b 0%, rgba(26,7,11,.85) 22%, rgba(26,7,11,.15) 40%, rgba(26,7,11,.15) 60%, rgba(26,7,11,.85) 78%, #1a070b 100%),
+  linear-gradient(180deg, rgba(0,0,0,.2), rgba(0,0,0,.55) 70%); }
+.rt-title { font: 700 clamp(3rem, 10vw, 6.4rem)/1 var(--head); letter-spacing: .04em; margin: 0; color: #ffd27a;
+  text-shadow: 0 4px 0 #6b1a10, 0 8px 0 #000, 0 0 50px rgba(255, 90, 60, .45); }
+.shots--tall { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 960px; margin-inline: auto; }
+.shot--tall img { aspect-ratio: 9 / 16; }
+.theme-rt .lightbox img { max-height: 84vh; }
+@media (max-width: 860px) { .shots--tall { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- Handy ---------- */
 @media (max-width: 860px) {

@@ -12,12 +12,13 @@ den Branch `main` direkt aus.
 | `index.html` | Startseite Deutsch (Studio, Spiele, Über uns, Support) |
 | `en/index.html` | Startseite Englisch |
 | `abyss/`, `en/abyss/` | Seite zu ABYSS (Helden, Ebenen, Bilder, Fragen) |
+| `rising-tower/`, `en/rising-tower/` | Seite zu Rising Tower (Spiel, Bilder, Fragen) |
 | `impressum/`, `en/imprint/` | Impressum |
 | `datenschutz/`, `en/privacy/` | Datenschutzerklärung (Website und App ABYSS) |
 | `404.html` | Fehlerseite |
 | `assets/css/style.css` | Aussehen (Farben aus `scripts/ui/ui_style.gd` von ABYSS) |
 | `assets/js/site.js` | Menü am Handy, Parallax im Kopfbild, Bilder groß ansehen |
-| `assets/img/` | Grafiken aus ABYSS als WebP (von Eric) |
+| `assets/img/` | Grafiken aus ABYSS als WebP (von Eric), `assets/img/rt/` Icon und Store-Bilder von Rising Tower |
 | `assets/fonts/` | Schriften als WOFF2, SIL Open Font License |
 
 ## Ändern
