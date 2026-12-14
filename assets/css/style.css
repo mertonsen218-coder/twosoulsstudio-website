@@ -94,6 +94,8 @@ a:hover { color: #ffe08f; }
 .btn--tba:hover { filter: none; color: #d9c8ff; }
 .btn--tba:active { transform: none; }
 .btn--tba small { display: block; font: 400 .72rem/1.2 var(--pixel); letter-spacing: .06em; opacity: .85; margin-bottom: .2rem; }
+.btn--start { --c: #4b2f7a; --c-hi: #8a63d2; --c-lo: #1e1233; font-size: 1.15rem; padding: .85rem 1.4rem; color: #f1e9ff; }
+.btn--start small { display: block; font: 400 .72rem/1.2 var(--pixel); letter-spacing: .06em; opacity: .85; margin-bottom: .2rem; }
 .btn--ghost { --c: #1b1821; --c-hi: #4a4652; --c-lo: #0b0a0e; }
 
 /* ---------- Kopfzeile ---------- */
@@ -225,6 +227,9 @@ h3 { font: 700 1.35rem/1.25 var(--head); letter-spacing: .03em; margin: 0 0 .5re
 .legal p, .legal li { color: var(--dim); }
 .legal strong { color: var(--text); }
 .legal .stand { font: 400 .95rem/1 var(--pixel); color: var(--soul); letter-spacing: .1em; }
+.play-note { padding: 1.1rem 1.4rem; }
+.play-note p { margin: 0; color: var(--text); }
+.play-start { margin: 1.8rem 0 .4rem; }
 .legal address { font-style: normal; line-height: 1.6; }
 .legal .panel { margin: 1.2rem 0; }
 .legal .panel p { margin: .2rem 0; }
@@ -304,7 +309,7 @@ a.game-art:hover img { transform: scale(1.04); }
   .brand img { width: 32px; }
   .site-head .wrap { gap: .7rem; }
   .floor .boss { display: none; }
-  .btn--play, .btn--tba { width: 100%; justify-content: center; }
+  .btn--play, .btn--tba, .btn--start { width: 100%; justify-content: center; }
   .cta .btn { width: 100%; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
