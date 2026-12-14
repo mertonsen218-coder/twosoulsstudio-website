@@ -217,6 +217,8 @@ h3 { font: 700 1.35rem/1.25 var(--head); letter-spacing: .03em; margin: 0 0 .5re
 .site-foot nav a { color: var(--dim); text-decoration: none; }
 .site-foot nav a:hover { color: var(--gold); }
 .site-foot .brand span { font-size: 1rem; }
+.site-foot .visits { flex-basis: 100%; margin: 0; font: 400 .85rem/1 var(--pixel); color: var(--dim); letter-spacing: .05em; }
+.site-foot .visits::before { content: "◆"; color: var(--soul); margin-right: .45rem; font-size: .8em; }
 
 /* Rechtstexte */
 .legal { padding: 8rem 0 5rem; }

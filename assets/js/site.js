@@ -1,4 +1,4 @@
-// Two Souls Studio: Menü am Handy, Parallax im Kopfbild, Bilder groß ansehen.
+// Two Souls Studio: Menü am Handy, Parallax im Kopfbild, Bilder groß ansehen, Besucherzähler.
 (function () {
   "use strict";
 
@@ -68,5 +68,35 @@
       if (e.key === "ArrowLeft") show(idx - 1);
       if (e.key === "ArrowRight") show(idx + 1);
     });
+  }
+
+  // Besucherzähler (GoatCounter, ohne Cookies und ohne fremdes Skript).
+  // Zählt nur Pfad, Seitentitel und externe Herkunftsseite. Kein Bildschirm, keine IDs.
+  var GC = "https://twosoulsstudio.goatcounter.com";
+  var host = location.hostname;
+  if (host === "twosoulsstudio.de" || host === "www.twosoulsstudio.de") {
+    var ref = document.referrer;
+    if (ref && ref.indexOf(location.origin) === 0) ref = "";
+    var q = "p=" + encodeURIComponent(location.pathname) +
+      "&t=" + encodeURIComponent(document.title) +
+      (ref ? "&r=" + encodeURIComponent(ref) : "") +
+      (navigator.webdriver ? "&b=153" : "") +
+      "&rnd=" + Math.random().toString(36).slice(2);
+    new Image().src = GC + "/count?" + q;
+  }
+
+  // Sichtbare Anzeige „Besuche bisher“ im Fußbereich
+  var foot = document.querySelector(".site-foot .wrap");
+  if (foot && window.fetch) {
+    fetch(GC + "/counter/TOTAL.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.count) return;
+      var n = parseInt(String(d.count).replace(/\D/g, ""), 10);
+      if (!(n > 0)) return;
+      var de = document.documentElement.lang !== "en";
+      var el = document.createElement("p");
+      el.className = "visits";
+      el.textContent = (de ? "Besuche bisher: " : "Visits so far: ") + n.toLocaleString(de ? "de-DE" : "en-US");
+      foot.appendChild(el);
+    }).catch(function () {});
   }
 })();
