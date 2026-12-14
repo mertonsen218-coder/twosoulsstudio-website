@@ -1,0 +1,72 @@
+// Two Souls Studio: Menü am Handy, Parallax im Kopfbild, Bilder groß ansehen.
+(function () {
+  "use strict";
+
+  // Menü am Handy
+  var btn = document.querySelector(".menu-btn");
+  var nav = document.getElementById("nav");
+  if (btn && nav) {
+    btn.addEventListener("click", function () {
+      var open = nav.classList.toggle("open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    nav.addEventListener("click", function (e) {
+      if (e.target.tagName === "A") {
+        nav.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  // Parallax: die drei Ebenen des Hauptmenü-Bildes bewegen sich unterschiedlich schnell
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var layers = document.querySelectorAll(".hero .layer");
+  if (layers.length && !reduce) {
+    var mx = 0, my = 0, ticking = false;
+    var depth = { back: 0.15, mid: 0.35, front: 0.6 };
+    var update = function () {
+      ticking = false;
+      var y = window.scrollY;
+      if (y > window.innerHeight * 1.2) return;
+      layers.forEach(function (l) {
+        var d = depth[l.dataset.depth] || 0;
+        l.style.transform = "translate3d(" + (mx * d * -18) + "px," + (y * d * 0.5 + my * d * -12) + "px,0)";
+      });
+    };
+    var request = function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "mouse") return;
+      mx = e.clientX / window.innerWidth - 0.5;
+      my = e.clientY / window.innerHeight - 0.5;
+      request();
+    }, { passive: true });
+  }
+
+  // Bilder groß ansehen
+  var box = document.getElementById("lightbox");
+  if (box && typeof box.showModal === "function") {
+    var img = box.querySelector("img");
+    var cap = box.querySelector("p");
+    var shots = Array.prototype.slice.call(document.querySelectorAll(".shot"));
+    var idx = 0;
+    var show = function (i) {
+      idx = (i + shots.length) % shots.length;
+      var s = shots[idx];
+      img.src = s.dataset.full;
+      img.alt = s.querySelector("img").alt;
+      cap.textContent = s.querySelector("img").alt + " (" + (idx + 1) + "/" + shots.length + ")";
+    };
+    shots.forEach(function (s, i) {
+      s.addEventListener("click", function () { show(i); box.showModal(); });
+    });
+    box.querySelector("[data-prev]").addEventListener("click", function () { show(idx - 1); });
+    box.querySelector("[data-next]").addEventListener("click", function () { show(idx + 1); });
+    box.querySelector("[data-close]").addEventListener("click", function () { box.close(); });
+    box.addEventListener("click", function (e) { if (e.target === box) box.close(); });
+    box.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") show(idx - 1);
+      if (e.key === "ArrowRight") show(idx + 1);
+    });
+  }
+})();
