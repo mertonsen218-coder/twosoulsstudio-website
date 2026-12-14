@@ -6,7 +6,13 @@ Die Domain wurde bei der Anmeldung zu Google Workspace gekauft. Verwaltet wird s
 Wichtig: Die Einträge für **Google Workspace** (MX, TXT mit `v=spf1` oder `google-site-verification`,
 DKIM) nicht anfassen, sonst kommt keine E-Mail mehr an.
 
-## 0. Prüfen, wo die Domain liegt
+## 0a. GitHub Pages einschalten
+
+Repo `twosoulsstudio-website` → **Settings** → links **Pages** → bei **Source** „Deploy from a branch“,
+darunter **Branch** `main` und Ordner `/ (root)` wählen → **Save**. Nach ein bis zwei Minuten läuft die Seite
+unter https://mertonsen218-coder.github.io/twosoulsstudio-website/.
+
+## 0b. Prüfen, wo die Domain liegt
 
 Google Admin-Konsole → **Konto** → **Domains** → **Domains verwalten** → bei twosoulsstudio.de
 **Details ansehen** → **Erweiterte DNS-Einstellungen**. Dort steht der Anbieter (meist Squarespace)
