@@ -71,18 +71,40 @@
   }
 
   // Besucherzähler (GoatCounter, ohne Cookies und ohne fremdes Skript).
-  // Zählt nur Pfad, Seitentitel und externe Herkunftsseite. Kein Bildschirm, keine IDs.
+  // Sendet dieselben Angaben wie das offizielle count.js: Pfad, Titel, externe Herkunft,
+  // Bildschirmbreite und Bot-Kennung. Keine IDs, nichts wird auf dem Gerät gespeichert.
   var GC = "https://twosoulsstudio.goatcounter.com";
   var host = location.hostname;
-  if (host === "twosoulsstudio.de" || host === "www.twosoulsstudio.de") {
+  var count = function () {
     var ref = document.referrer;
     if (ref && ref.indexOf(location.origin) === 0) ref = "";
-    var q = "p=" + encodeURIComponent(location.pathname) +
+    var bot = (window.callPhantom || window._phantom || window.phantom) ? 150 : window.__nightmare ? 151 : navigator.webdriver ? 153 : 0;
+    var url = GC + "/count?p=" + encodeURIComponent(location.pathname) +
       "&t=" + encodeURIComponent(document.title) +
       (ref ? "&r=" + encodeURIComponent(ref) : "") +
-      (navigator.webdriver ? "&b=153" : "") +
-      "&rnd=" + Math.random().toString(36).slice(2);
-    new Image().src = GC + "/count?" + q;
+      "&s=" + encodeURIComponent(window.screen.width) +
+      "&b=" + bot +
+      (location.search ? "&q=" + encodeURIComponent(location.search) : "") +
+      "&rnd=" + Math.random().toString(36).slice(2, 7);
+    if (!navigator.sendBeacon || !navigator.sendBeacon(url)) {
+      var img = document.createElement("img");
+      img.src = url; img.alt = ""; img.width = 1; img.height = 1;
+      img.setAttribute("aria-hidden", "true");
+      img.style.position = "absolute"; img.style.bottom = "0";
+      img.addEventListener("load", function () { img.remove(); });
+      document.body.appendChild(img);
+    }
+  };
+  if (host === "twosoulsstudio.de" || host === "www.twosoulsstudio.de") {
+    if (document.visibilityState === "visible" || !("visibilityState" in document)) count();
+    else {
+      var onVis = function () {
+        if (document.visibilityState !== "visible") return;
+        document.removeEventListener("visibilitychange", onVis);
+        count();
+      };
+      document.addEventListener("visibilitychange", onVis);
+    }
   }
 
   // Sichtbare Anzeige „Besuche bisher“ im Fußbereich (steht sofort da, Zahl kommt von GoatCounter)
