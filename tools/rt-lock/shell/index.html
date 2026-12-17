@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rising Tower</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0709;color:#f3e6d8;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{min-height:100%;display:grid;place-items:center;padding:1.5rem;box-sizing:border-box;background:radial-gradient(ellipse at 50% 20%,#4a0f14 0,#0b0709 70%)}
+  form{width:100%;max-width:340px;padding:1.8rem;background:#1a1013;border:2px solid #6b2a24;box-shadow:0 0 0 2px #000,0 10px 40px #000a}
+  h1{margin:0 0 .3rem;font:700 1.6rem/1.2 Georgia,serif;color:#f0c46a;letter-spacing:.02em}
+  p{margin:0 0 1.2rem;color:#c9b4a4;font-size:.95rem}
+  label{display:block;font-size:.85rem;color:#c9b4a4;margin-bottom:.3rem}
+  input{width:100%;box-sizing:border-box;padding:.75rem .8rem;font-size:1rem;background:#0b0709;color:#f3e6d8;border:2px solid #4a2a26}
+  input:focus{outline:none;border-color:#f0c46a}
+  button{margin-top:1rem;width:100%;padding:.8rem;font:700 1rem/1 system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:#8f2a1c;border:0;box-shadow:inset 0 -3px 0 #4f150e;cursor:pointer}
+  button:disabled{opacity:.6;cursor:wait}
+  .msg{min-height:1.4em;margin:.8rem 0 0;font-size:.9rem;color:#ff9b7a}
+</style>
+</head>
+<body>
+<main>
+  <form id="f" autocomplete="off">
+    <h1>Rising Tower</h1>
+    <p id="intro">Diese Version ist geschützt. Bitte gib das Passwort ein.</p>
+    <label for="pw" id="lpw">Passwort</label>
+    <input id="pw" type="password" required autofocus>
+    <button id="go" type="submit">Spielen</button>
+    <p class="msg" id="msg" role="status"></p>
+  </form>
+</main>
+<script>
+(function () {
+  'use strict';
+  var en = !/^de\b/i.test(navigator.language || '');
+  var T = en ? { intro: 'This version is protected. Please enter the password.', pw: 'Password', go: 'Play', wait: 'Unlocking…', wrong: 'Wrong password.', nosw: 'Your browser does not support this page (Service Worker missing). Please try a current Chrome, Edge, Firefox or Safari, not in private mode.', err: 'Something went wrong. Please reload the page.' }
+               : { intro: 'Diese Version ist geschützt. Bitte gib das Passwort ein.', pw: 'Passwort', go: 'Spielen', wait: 'Wird entsperrt …', wrong: 'Falsches Passwort.', nosw: 'Dein Browser unterstützt diese Seite nicht (Service Worker fehlt). Bitte nimm einen aktuellen Chrome, Edge, Firefox oder Safari, nicht im privaten Modus.', err: 'Etwas ist schiefgelaufen. Bitte lade die Seite neu.' };
+  if (en) { document.documentElement.lang = 'en'; document.getElementById('intro').textContent = T.intro; document.getElementById('lpw').textContent = T.pw; document.getElementById('go').textContent = T.go; }
+  var msg = document.getElementById('msg'), btn = document.getElementById('go');
+  if (!('serviceWorker' in navigator) || !window.crypto || !crypto.subtle || !window.indexedDB) { msg.textContent = T.nosw; btn.disabled = true; return; }
+
+  var idb = function () { return new Promise(function (res, rej) { var r = indexedDB.open('rt-lock', 1); r.onupgradeneeded = function () { r.result.createObjectStore('k'); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); };
+  var b64 = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
+
+  var start = function () {
+    return navigator.serviceWorker.register('sw.js', { scope: './play/' }).then(function (reg) {
+      return new Promise(function (res) {
+        var w = reg.active || reg.waiting || reg.installing;
+        var done = function () { if (reg.active) { reg.active.postMessage('reset'); res(); } };
+        if (reg.active) return done();
+        w.addEventListener('statechange', function () { if (w.state === 'activated') done(); });
+      });
+    }).then(function () { location.href = 'play/'; });
+  };
+
+  document.getElementById('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    btn.disabled = true; msg.textContent = T.wait;
+    var pw = document.getElementById('pw').value, key;
+    Promise.all([fetch('e/params.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }),
+                 fetch('e/manifest.bin', { cache: 'no-cache' }).then(function (r) { return r.arrayBuffer(); })])
+    .then(function (a) {
+      var p = a[0], man = a[1];
+      return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+        return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(p.salt), iterations: p.iter }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      }).then(function (k) {
+        key = k;
+        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: man.slice(0, 12) }, k, man.slice(12));
+      });
+    })
+    .then(function () {
+      return idb().then(function (db) { return new Promise(function (res, rej) { var t = db.transaction('k', 'readwrite'); t.objectStore('k').put(key, 'key'); t.oncomplete = res; t.onerror = function () { rej(t.error); }; }); });
+    })
+    .then(start)
+    .catch(function (err) {
+      btn.disabled = false;
+      msg.textContent = (err && err.name === 'OperationError') ? T.wrong : T.err;
+      if (err && err.name !== 'OperationError' && console) console.error(err);
+    });
+  });
+
+  // Schon entsperrt? Dann direkt weiter.
+  idb().then(function (db) { return new Promise(function (res) { var t = db.transaction('k').objectStore('k').get('key'); t.onsuccess = function () { res(t.result); }; t.onerror = function () { res(null); }; }); })
+    .then(function (k) { if (k) { btn.disabled = true; msg.textContent = T.wait; return start(); } })
+    .catch(function () { btn.disabled = false; msg.textContent = ''; });
+})();
+</script>
+</body>
+</html>
