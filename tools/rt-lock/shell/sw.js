@@ -30,6 +30,8 @@ self.addEventListener('message', (e) => { if (e.data === 'reset') { state = null
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || !url.href.startsWith(PLAY)) return;
+  // Bei jedem Seitenaufruf Manifest neu laden, damit nach einem Update keine alten Dateien hängen bleiben.
+  if (e.request.mode === 'navigate') { state = null; files.clear(); }
   e.respondWith((async () => {
     let path = decodeURIComponent(url.pathname.slice(new URL(PLAY).pathname.length));
     if (path === '' || path.endsWith('/')) path += 'index.html';
