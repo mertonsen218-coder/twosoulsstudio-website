@@ -20,5 +20,8 @@ for (const f of files) {
   map[f] = id;
 }
 writeFileSync(join(out, 'e', 'manifest.bin'), await enc(new TextEncoder().encode(JSON.stringify(map))));
-writeFileSync(join(out, 'e', 'params.json'), JSON.stringify({ salt: Buffer.from(salt).toString('base64'), iter: ITER }));
+const build = Buffer.from(getRandomValues(new Uint8Array(6))).toString('hex');
+writeFileSync(join(out, 'e', 'manifest-' + build + '.bin'), readFileSync(join(out, 'e', 'manifest.bin')));
+// manifest.bin bleibt als Kopie liegen: ältere Entsperr-Versionen im Browser merken so, dass das Passwort neu nötig ist.
+writeFileSync(join(out, 'e', 'params.json'), JSON.stringify({ salt: Buffer.from(salt).toString('base64'), iter: ITER, build }));
 console.log(files.length + ' Dateien verschlüsselt');

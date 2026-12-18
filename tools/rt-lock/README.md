@@ -13,4 +13,7 @@ cp -r tools/rt-lock/shell/* <zielordner>/
 `<entpackter-spielordner>` ist der Ordner mit der `index.html` des Spiels. Alte Dateien in `<zielordner>/e/`
 werden dabei ersetzt. Wer schon entsperrt hatte, muss nach einem Passwortwechsel das neue Passwort eingeben.
 
+Wer schon entsperrt hatte, wird nach einer neuen Version automatisch zur Passwortseite geschickt.
+Auf der Passwortseite gibt es einen Link „Seite zurücksetzen“ für hängende Browser.
+
 Den Zielordner nirgends verlinken und nicht in `sitemap.xml` oder `robots.txt` eintragen.

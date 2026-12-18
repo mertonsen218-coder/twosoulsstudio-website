@@ -17,6 +17,7 @@
   input:focus{outline:none;border-color:#f0c46a}
   button{margin-top:1rem;width:100%;padding:.8rem;font:700 1rem/1 system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:#8f2a1c;border:0;box-shadow:inset 0 -3px 0 #4f150e;cursor:pointer}
   button:disabled{opacity:.6;cursor:wait}
+  .small{margin:.6rem 0 0;font-size:.8rem}.small a{color:#9c8676}
   .msg{min-height:1.4em;margin:.8rem 0 0;font-size:.9rem;color:#ff9b7a}
 </style>
 </head>
@@ -26,65 +27,90 @@
     <h1>Rising Tower</h1>
     <p id="intro">Diese Version ist geschützt. Bitte gib das Passwort ein.</p>
     <label for="pw" id="lpw">Passwort</label>
-    <input id="pw" type="password" required autofocus>
+    <input id="pw" type="password" required autofocus autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false">
     <button id="go" type="submit">Spielen</button>
     <p class="msg" id="msg" role="status"></p>
+    <p class="small"><a href="#" id="reset"></a></p>
   </form>
 </main>
 <script>
 (function () {
   'use strict';
   var en = !/^de\b/i.test(navigator.language || '');
-  var T = en ? { intro: 'This version is protected. Please enter the password.', pw: 'Password', go: 'Play', wait: 'Unlocking…', wrong: 'Wrong password.', nosw: 'Your browser does not support this page (Service Worker missing). Please try a current Chrome, Edge, Firefox or Safari, not in private mode.', err: 'Something went wrong. Please reload the page.' }
-               : { intro: 'Diese Version ist geschützt. Bitte gib das Passwort ein.', pw: 'Passwort', go: 'Spielen', wait: 'Wird entsperrt …', wrong: 'Falsches Passwort.', nosw: 'Dein Browser unterstützt diese Seite nicht (Service Worker fehlt). Bitte nimm einen aktuellen Chrome, Edge, Firefox oder Safari, nicht im privaten Modus.', err: 'Etwas ist schiefgelaufen. Bitte lade die Seite neu.' };
-  if (en) { document.documentElement.lang = 'en'; document.getElementById('intro').textContent = T.intro; document.getElementById('lpw').textContent = T.pw; document.getElementById('go').textContent = T.go; }
-  var msg = document.getElementById('msg'), btn = document.getElementById('go');
-  if (!('serviceWorker' in navigator) || !window.crypto || !crypto.subtle || !window.indexedDB) { msg.textContent = T.nosw; btn.disabled = true; return; }
+  var T = en ? { intro: 'This version is protected. Please enter the password.', pw: 'Password', go: 'Play', wait: 'Unlocking…', check: 'Checking…', wrong: 'Wrong password.', reset: 'Having trouble? Reset this page', done: 'Reset. Please enter the password again.', nosw: 'Your browser does not support this page (Service Worker missing). Please use a current Chrome, Edge, Firefox or Safari, not in private mode.', err: 'Something went wrong: ' }
+               : { intro: 'Diese Version ist geschützt. Bitte gib das Passwort ein.', pw: 'Passwort', go: 'Spielen', wait: 'Wird entsperrt …', check: 'Wird geprüft …', wrong: 'Falsches Passwort.', reset: 'Probleme? Seite zurücksetzen', done: 'Zurückgesetzt. Bitte gib das Passwort erneut ein.', nosw: 'Dein Browser unterstützt diese Seite nicht (Service Worker fehlt). Bitte nimm einen aktuellen Chrome, Edge, Firefox oder Safari, nicht im privaten Modus.', err: 'Etwas ist schiefgelaufen: ' };
+  var $ = function (id) { return document.getElementById(id); };
+  if (en) { document.documentElement.lang = 'en'; $('intro').textContent = T.intro; $('lpw').textContent = T.pw; $('go').textContent = T.go; }
+  $('reset').textContent = T.reset;
+  var msg = $('msg'), btn = $('go');
+  var say = function (t) { msg.textContent = t || ''; };
+  if (!('serviceWorker' in navigator) || !window.crypto || !crypto.subtle || !window.indexedDB) { say(T.nosw); btn.disabled = true; return; }
 
   var idb = function () { return new Promise(function (res, rej) { var r = indexedDB.open('rt-lock', 1); r.onupgradeneeded = function () { r.result.createObjectStore('k'); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); };
+  var tx = function (mode, fn) { return idb().then(function (db) { return new Promise(function (res, rej) { var t = db.transaction('k', mode), out; out = fn(t.objectStore('k')); t.oncomplete = function () { res(out && out.result); }; t.onerror = function () { rej(t.error); }; }); }); };
+  var getKey = function () { return tx('readonly', function (s) { return s.get('key'); }).catch(function () { return null; }); };
+  var putKey = function (k) { return tx('readwrite', function (s) { s.put(k, 'key'); }); };
+  var dropKey = function () { return tx('readwrite', function (s) { s['delete']('key'); }).catch(function () {}); };
   var b64 = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
+  // params.json mit Zeitstempel, damit kein alter Stand aus dem Zwischenspeicher kommt
+  var params = function () { return fetch('e/params.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('params ' + r.status); return r.json(); }); };
+  var manifest = function (p) { return fetch('e/manifest-' + p.build + '.bin', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('manifest ' + r.status); return r.arrayBuffer(); }); };
+  var test = function (key, man) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: man.slice(0, 12) }, key, man.slice(12)); };
 
+  // Service Worker registrieren und warten, bis die NEUESTE Version aktiv ist
   var start = function () {
-    return navigator.serviceWorker.register('sw.js', { scope: './play/' }).then(function (reg) {
-      return new Promise(function (res) {
-        var w = reg.active || reg.waiting || reg.installing;
-        var done = function () { if (reg.active) { reg.active.postMessage('reset'); res(); } };
-        if (reg.active) return done();
-        w.addEventListener('statechange', function () { if (w.state === 'activated') done(); });
+    say(T.wait);
+    return navigator.serviceWorker.register('sw.js', { scope: './play/', updateViaCache: 'none' }).then(function (reg) {
+      return reg.update().catch(function () {}).then(function () {
+        return new Promise(function (res) {
+          var check = function () {
+            var w = reg.installing || reg.waiting;
+            if (!w && reg.active && reg.active.state === 'activated') { reg.active.postMessage('reset'); return res(); }
+            if (w) w.addEventListener('statechange', check, { once: true });
+            else setTimeout(check, 100);
+          };
+          check();
+        });
       });
-    }).then(function () { location.href = 'play/'; });
+    }).then(function () { location.replace('play/'); });
   };
 
-  document.getElementById('f').addEventListener('submit', function (e) {
+  var fail = function (err) {
+    btn.disabled = false;
+    if (err && err.name === 'OperationError') say(T.wrong);
+    else { say(T.err + (err && (err.message || err.name) || err)); if (console) console.error(err); }
+  };
+
+  $('f').addEventListener('submit', function (e) {
     e.preventDefault();
-    btn.disabled = true; msg.textContent = T.wait;
-    var pw = document.getElementById('pw').value, key;
-    Promise.all([fetch('e/params.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }),
-                 fetch('e/manifest.bin', { cache: 'no-cache' }).then(function (r) { return r.arrayBuffer(); })])
-    .then(function (a) {
-      var p = a[0], man = a[1];
-      return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+    btn.disabled = true; say(T.check);
+    var pw = $('pw').value.trim(), key;
+    params().then(function (p) {
+      return Promise.all([manifest(p), crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']).then(function (base) {
         return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(p.salt), iterations: p.iter }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-      }).then(function (k) {
-        key = k;
-        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: man.slice(0, 12) }, k, man.slice(12));
-      });
-    })
-    .then(function () {
-      return idb().then(function (db) { return new Promise(function (res, rej) { var t = db.transaction('k', 'readwrite'); t.objectStore('k').put(key, 'key'); t.oncomplete = res; t.onerror = function () { rej(t.error); }; }); });
-    })
-    .then(start)
-    .catch(function (err) {
-      btn.disabled = false;
-      msg.textContent = (err && err.name === 'OperationError') ? T.wrong : T.err;
-      if (err && err.name !== 'OperationError' && console) console.error(err);
-    });
+      })]);
+    }).then(function (a) { key = a[1]; return test(key, a[0]); })
+      .then(function () { return putKey(key); })
+      .then(start)
+      .catch(fail);
   });
 
-  // Schon entsperrt? Dann direkt weiter.
-  idb().then(function (db) { return new Promise(function (res) { var t = db.transaction('k').objectStore('k').get('key'); t.onsuccess = function () { res(t.result); }; t.onerror = function () { res(null); }; }); })
-    .then(function (k) { if (k) { btn.disabled = true; msg.textContent = T.wait; return start(); } })
-    .catch(function () { btn.disabled = false; msg.textContent = ''; });
+  $('reset').addEventListener('click', function (e) {
+    e.preventDefault();
+    Promise.all([dropKey(), navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })])
+      .then(function () { btn.disabled = false; say(T.done); });
+  });
+
+  // Schon entsperrt? Gespeicherten Schlüssel gegen die aktuelle Version prüfen, dann weiter.
+  btn.disabled = true; say(T.check);
+  getKey().then(function (k) {
+    if (!k) { btn.disabled = false; say(''); return; }
+    return params().then(manifest).then(function (man) { return test(k, man); })
+      .then(start, function (err) {
+        // Alter Schlüssel passt nicht mehr (neue Version): vergessen und Passwort abfragen
+        return dropKey().then(function () { btn.disabled = false; say(err && err.name === 'OperationError' ? '' : T.err + (err.message || err)); });
+      });
+  }).catch(fail);
 })();
 </script>
 </body>

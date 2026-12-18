@@ -9,7 +9,7 @@ const files = new Map();
 
 const idb = () => new Promise((res, rej) => { const r = indexedDB.open('rt-lock', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 const getKey = async () => { const db = await idb(); return new Promise((res) => { const t = db.transaction('k').objectStore('k').get('key'); t.onsuccess = () => res(t.result || null); t.onerror = () => res(null); }); };
-const dropKey = async () => { const db = await idb(); db.transaction('k', 'readwrite').objectStore('k').delete('key'); };
+const dropKey = async () => { const db = await idb(); await new Promise((res) => { const t = db.transaction('k', 'readwrite'); t.objectStore('k').delete('key'); t.oncomplete = res; t.onerror = res; }); };
 const dec = async (key, buf) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
 const load = (name) => fetch(ROOT + 'e/' + name, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
 
@@ -17,9 +17,11 @@ const unlock = () => {
   if (!state) state = (async () => {
     const key = await getKey();
     if (!key) throw new Error('locked');
-    const map = JSON.parse(new TextDecoder().decode(await dec(key, await load('manifest.bin'))));
+    // params.json immer frisch (Zeitstempel umgeht den CDN-Zwischenspeicher), Manifest-Name wechselt je Version.
+    const params = await fetch(ROOT + 'e/params.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json());
+    const map = JSON.parse(new TextDecoder().decode(await dec(key, await load('manifest-' + params.build + '.bin'))));
     return { key, map };
-  })().catch((e) => { state = null; files.clear(); if (e.name === 'OperationError') dropKey(); throw e; });
+  })().catch(async (e) => { state = null; files.clear(); if (e.name === 'OperationError') await dropKey().catch(() => {}); throw e; });
   return state;
 };
 
@@ -37,7 +39,7 @@ self.addEventListener('fetch', (e) => {
     if (path === '' || path.endsWith('/')) path += 'index.html';
     let s;
     try { s = await unlock(); } catch (err) {
-      return e.request.mode === 'navigate' ? Response.redirect(ROOT, 302) : new Response('locked', { status: 403 });
+      return e.request.mode === 'navigate' ? Response.redirect(ROOT + '?locked=1', 302) : new Response('locked', { status: 403 });
     }
     const id = s.map[path];
     if (!id) return new Response('not found', { status: 404 });
