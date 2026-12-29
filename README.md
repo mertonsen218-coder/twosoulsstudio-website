@@ -15,6 +15,7 @@ den Branch `main` direkt aus.
 | `rising-tower/`, `en/rising-tower/` | Seite zu Rising Tower (Spiel, Bilder, Fragen) |
 | `impressum/`, `en/imprint/` | Impressum |
 | `datenschutz/`, `en/privacy/` | Datenschutzerklärung (Website und App ABYSS) |
+| `abyss/spielen/`, `en/abyss/play/` | Weiterleitung: hier lag bis 29.12.2026 die Testversion im Browser |
 | `404.html` | Fehlerseite |
 | `assets/css/style.css` | Aussehen (Farben aus `scripts/ui/ui_style.gd` von ABYSS) |
 | `assets/js/site.js` | Menü am Handy, Parallax im Kopfbild, Bilder groß ansehen |
